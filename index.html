@@ -205,7 +205,7 @@ const CLASSES={
  shade:{n:'暗精靈',col:'#2a2234',hair:'#eef0ff',hairLong:1,skin:'#a99ac8',ears:1,scarf:'#c0304a',band:'#3a2c55',sash:'#c0304a',eye:'#ffb347',pants:'#1e1a26',boot:'#2a2230',hat:'none',wep:'dagger',hp:[54,13],mp:[14,3],st:{str:12,dex:15,int:7,con:11},range:1.15,aspd:.68,main:'dex',
   d:'雙刀刺客，攻速最快、爆擊高，會背刺和用毒。',
   sk:[['stab',1],['venom',10],['fan',16]]},
- lord:{n:'影君',robe:1,col:'#1e1c2c',trim:'#8a6aff',hair:'#46508a',skin:'#ecd4c4',cape:'#3a1e6a',crown:'#b9a6ff',auraC:'#6a4aff',eye:'#6ab4ff',glow:'#8a6aff',pants:'#18161f',boot:'#242030',hat:'none',wep:'sword',hp:[50,12],mp:[22,5],st:{str:13,dex:11,int:10,con:10},range:1.15,aspd:.82,main:'str',
+ lord:{n:'影君',robe:1,col:'#15121c',trim:'#c0203a',hair:'#e8e4f0',hairLong:1,skin:'#d6cfd8',cape:'#3a0a16',crown:'#2a2030',gem:'#ff2a4a',horns:1,smoke:1,auraC:'#a01a3a',eye:'#ff2a4a',glow:'#ff2a4a',pants:'#18161f',boot:'#242030',hat:'none',wep:'sword',hp:[50,12],mp:[22,5],st:{str:13,dex:11,int:10,con:10},range:1.15,aspd:.82,main:'str',
   d:'統領影子的君主。一開始就能收服影子，能帶的影子更多、更強。',
   sk:[['sbind',1],['scall',10],['sstorm',16]]}
 };
@@ -347,8 +347,8 @@ const ADV={
  elemental:{n:'元素使',from:'mage',d:'範圍魔法專家，隕石一落整群倒。攻擊 +10%。',mod:{dmg:1.1},look:{col:'#b8322a',trim:'#ffd24a',hatc:'#7a1a1a',orb:'#ffb04a'},sk:[['meteor',20],['eshield',30]]},
  dancer:{n:'影舞者',from:'shade',d:'把速度推到極限的雙刀大師，爆擊 +10%。',mod:{crit:.1},look:{col:'#1a1a24',scarf:'#e8e8f4',band:'#e8e8f4',sash:'#6a6aff'},sk:[['flurry',20],['vanish',30]]},
  hexblade:{n:'咒刃師',from:'shade',d:'用暗黑咒術戰鬥的刺客，能遠距離吸取生命。攻擊 +8%。',mod:{dmg:1.08},look:{col:'#2a1a3a',scarf:'#8a2aff',band:'#8a2aff',sash:'#8a2aff',eye:'#c07aff'},sk:[['curse',20],['soul',30]]},
- monarch:{n:'影之王',from:'lord',d:'專精統領軍團，影子士兵傷害 +50%，可多帶 2 隻出戰。',mod:{shpow:1.5,shout:2},look:{col:'#14121e',cape:'#2a1a5a',eye:'#9a7aff'},sk:[['sarise',20],['sguard',30]]},
- reaper:{n:'影刃死神',from:'lord',d:'自己衝在最前面的影君，攻擊 +12%。',mod:{dmg:1.12},look:{col:'#1a1014',cape:'#3a0a1a',eye:'#ff5a7a'},sk:[['sreap',20],['sveil',30]]},
+ monarch:{n:'影之王',from:'lord',d:'專精統領軍團，影子士兵傷害 +50%，可多帶 2 隻出戰。',mod:{shpow:1.5,shout:2},look:{col:'#120e1a',cape:'#2a0a3a',trim:'#9a2aff',eye:'#c04aff',gem:'#c04aff',glow:'#c04aff',auraC:'#6a1aaa'},sk:[['sarise',20],['sguard',30]]},
+ reaper:{n:'影刃死神',from:'lord',d:'自己衝在最前面的影君，攻擊 +12%。',mod:{dmg:1.12},look:{col:'#0e0a0c',cape:'#4a0610',trim:'#ff3a2a',eye:'#ff3a2a',gem:'#ff3a2a',auraC:'#c0100a'},sk:[['sreap',20],['sveil',30]]},
  necro:{n:'死靈師',from:'mage',d:'召喚骷髏替你擋怪，還能吸取生命。生命 +8%。',mod:{hp:1.08},look:{col:'#2e2e3a',trim:'#8fe36a',hatc:'#1a1a22',orb:'#8fe36a',hair:'#c8c8d0'},sk:[['raise',20],['drain',30]]}
 };
 const SUM={wolf:{n:'戰狼',sh:'beast',c:'#cfd3dc',mul:.7,ttl:60},hawk:{n:'獵鷹',sh:'bird',c:'#a8743a',mul:.6,ttl:60,rng:4},skel:{n:'骷髏戰士',sh:'skel',c:'#d9d2bd',mul:.45,ttl:45},sknight:{n:'影騎士',sh:'skel',c:'#4a3a7a',mul:.5,ttl:45}};
@@ -469,9 +469,9 @@ const spent=()=>{const b=CLASSES[P.cls].st,r=P.reb||0;return['str','dex','int','
 const respecCost=()=>P.lv*100;
 function look(){const b=P.adv?{...CLASSES[P.cls],...ADV[P.adv].look}:{...CLASSES[P.cls]},e=P.eq,k=P.cls;
  if(e.armor)b.col=PAL[k][e.armor.tier-1];
- if(e.helm||k==='shade'||k==='lord'){const t=e.helm?e.helm.tier-1:0;if((k==='shade'||k==='lord')&&!e.helm){}else if(k==='knight'){b.hat='helm';b.helmc=HELMC[t]}else if(k==='shade'){b.band=HELMC[t]}else if(k==='lord'){b.crown=t<2?'#b9a6ff':HELMC[t]}else if(k==='ranger'){b.hat='hood';b.hood=HOODC[t]}else{b.hat='wiz';b.hatc=HATC[t]}}else b.hat='none';
+ if(e.helm||k==='shade'||k==='lord'){const t=e.helm?e.helm.tier-1:0;if((k==='shade'||k==='lord')&&!e.helm){}else if(k==='knight'){b.hat='helm';b.helmc=HELMC[t]}else if(k==='shade'){b.band=HELMC[t]}else if(k==='lord'){b.crown=t<4?'#2a2030':shade(HELMC[t],-60)}else if(k==='ranger'){b.hat='hood';b.hood=HOODC[t]}else{b.hat='wiz';b.hatc=HATC[t]}}else b.hat='none';
  if(e.boots)b.boot=BOOTC[e.boots.tier-1];
- if(e.weapon){const t=e.weapon.tier;b.wt=t;b.wc=WEPC[t-1];b.bowc=BOWC[t-1];b.orb=ORBC[t-1];b.glow=e.weapon.enh>=9?'#ff8a3a':e.weapon.enh>=7?'#5a9aff':(k==='lord'?'#8a6aff':null)}
+ if(e.weapon){const t=e.weapon.tier;b.wt=t;b.wc=WEPC[t-1];b.bowc=BOWC[t-1];b.orb=ORBC[t-1];b.glow=e.weapon.enh>=9?'#ff8a3a':e.weapon.enh>=7?'#5a9aff':(k==='lord'?'#ff2a4a':null)}
  b.aura=SLOTS.some(s=>e[s]&&e[s].rar===3);const st=P.advN||1;if(st>=2)b.auraC=['','','#7ad8ff','#c07aff','#ffd24a'][st];return b}
 function clsName(){return P.adv?((P.advN||1)>1?UPN[P.adv][(P.advN)-2]:ADV[P.adv].n):CLASSES[P.cls].n}
 function setInfo(){const cnt={};for(const k of['weapon','armor','helm','boots']){const it=P.eq[k];if(it)cnt[it.tier]=(cnt[it.tier]||0)+1}
@@ -729,7 +729,9 @@ function allyAI(a,dt){a.an+=dt;a.cd-=dt;a.atk_a=Math.max(0,a.atk_a-dt);if(a.ttl!
  if(t&&dist(t,me)<T*10){const rng=a.rng?a.rng*T:t.r+16,d=dist(a,t);if(d>rng)step(a,t.x,t.y,T*4.8,dt);
   else if(a.cd<=0){a.cd=1.2;a.face=t.x<a.x?-1:1;a.atk_a=.25;const pm=a.sh?(P.bf.scall?1.5:1):a.summon?1:((P.adv&&ADV[P.adv].mod.pet)||1);const dmg=(S.dmg[0]+S.dmg[1])/2*a.mul*pm*rand(.85,1.15);
    if(a.rng)projs.push({x:a.x,y:a.y-14,t,k:a.d.sh==='ghost'?'fire':'arrow',sp:T*12,own:1,raw:dmg});else dealRaw(t,dmg)}}
- else{a.tgt=null;if(dist(a,me)>T*1.5)step(a,me.x-me.face*22,me.y+6,T*4.8,dt)}}
+ else{a.tgt=null;if(!a.summon&&P.petLoot!==false){let dd=null,bd=T*9;for(const d of drops){if(d.gone||d.t<.6)continue;const q=dist(d,me);if(q<bd&&dist(d,a)<T*12){bd=q;dd=d}}
+   if(dd){if(dist(a,dd)<14){pickUp(dd);fx.push({k:'ring',x:dd.x,y:dd.y,t:.3,m:.3,c:'#9ee6ff'})}else step(a,dd.x,dd.y,T*5.5,dt);return}}
+  if(dist(a,me)>T*1.5)step(a,me.x-me.face*22,me.y+6,T*4.8,dt)}}
 function useHp(){if(me.pot>0||me.dead)return false;const miss=S.maxHp-P.hp;if(miss<=0)return false;const own=['hp5','hp4','hp3','hp2','hp1'].filter(c=>count(c));if(!own.length){return false}
  const c=own.find(c=>USE[c].hp<=miss*1.3)||own[own.length-1];takeUse(c);dq('pot');P.hp=Math.min(S.maxHp,P.hp+USE[c].hp);me.pot=.8;txt(me,'+'+USE[c].hp,'#6fd18a');return true}
 function useMp(){if(me.pot>0||!count('mp1')||P.mp>=S.maxMp)return;takeUse('mp1');P.mp=Math.min(S.maxMp,P.mp+50);me.pot=.8;txt(me,'+50','#8fb0ff')}
@@ -823,13 +825,13 @@ function pickUp(d){let ok;if(d.g){ok=addGear(d.g);if(ok)log(`撿到 ${RN[d.g.rar
 /* ---------- 繪圖 ---------- */
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
 const rrp=(c,x,y,w,h,r)=>c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);
-function drawHero(c,x,y,L,face,an,walk,hurt){c.save();c.translate(x,y);c.fillStyle='#0006';c.beginPath();c.ellipse(0,1,12,4,0,0,7);c.fill();if(L.auraC){const g=c.createRadialGradient(0,-18,4,0,-18,30);g.addColorStop(0,L.auraC+'55');g.addColorStop(1,L.auraC+'00');c.fillStyle=g;c.beginPath();c.arc(0,-18,30,0,7);c.fill()}if(L.aura){const g=c.createRadialGradient(0,-16,4,0,-16,26);g.addColorStop(0,'#ffd24a40');g.addColorStop(1,'#ffd24a00');c.fillStyle=g;c.beginPath();c.arc(0,-16,26,0,7);c.fill()}c.scale(face,1);
+function drawHero(c,x,y,L,face,an,walk,hurt){c.save();c.translate(x,y);c.fillStyle='#0006';c.beginPath();c.ellipse(0,1,12,4,0,0,7);c.fill();if(L.smoke){const tt=performance.now()/600;for(let i=0;i<6;i++){const a_=tt+i*1.05,r_=8+Math.sin(tt*1.7+i)*3;c.fillStyle=i%2?'#1a0a14aa':'#3a0a1a88';c.beginPath();c.ellipse(Math.cos(a_)*r_,1+Math.sin(a_)*3,5+Math.sin(tt+i)*1.5,3,0,0,7);c.fill()}}if(L.auraC){const g=c.createRadialGradient(0,-18,4,0,-18,30);g.addColorStop(0,L.auraC+'55');g.addColorStop(1,L.auraC+'00');c.fillStyle=g;c.beginPath();c.arc(0,-18,30,0,7);c.fill()}if(L.aura){const g=c.createRadialGradient(0,-16,4,0,-16,26);g.addColorStop(0,'#ffd24a40');g.addColorStop(1,'#ffd24a00');c.fillStyle=g;c.beginPath();c.arc(0,-16,26,0,7);c.fill()}c.scale(face,1);
  const O='#1b1322',fl=hurt>0,b=Math.sin(walk)*2.6,bob=Math.abs(Math.sin(walk))*1.3,sw=an>0?1-an/.25:0;
  const sh=(fn,col,lw=1.2)=>{c.beginPath();fn();c.fillStyle=fl?'#ffffff':col;c.fill();c.strokeStyle=O;c.lineWidth=lw;c.stroke()};
  const lg=(col,y0,y1,k=38)=>{if(!col||col[0]!=='#'||col.length!==7)return col;const g=c.createLinearGradient(-6,y0,6,y1);g.addColorStop(0,shade(col,k));g.addColorStop(1,shade(col,-k));return g};
  const robe=L.robe||L.hat==='wiz',hair=L.hair||'#5a3a24',skin=L.skin||'#f7d6b5';
  c.translate(0,-bob);
- if(L.cape)sh(()=>{c.moveTo(-4,-23);c.quadraticCurveTo(-12,-12,-13+b*.7,0);c.quadraticCurveTo(-5,2,2,-2);c.lineTo(3,-23)},lg(L.cape,-23,0));
+ if(L.cape&&L.smoke)sh(()=>{c.moveTo(-4,-24);c.quadraticCurveTo(-13,-14,-15+b*.7,1);c.lineTo(-12+b*.6,-3);c.lineTo(-10+b*.5,2);c.lineTo(-7+b*.4,-2);c.lineTo(-4,3);c.lineTo(-1,-1);c.lineTo(2,2);c.lineTo(3,-24)},lg(L.cape,-24,2));else if(L.cape)sh(()=>{c.moveTo(-4,-23);c.quadraticCurveTo(-12,-12,-13+b*.7,0);c.quadraticCurveTo(-5,2,2,-2);c.lineTo(3,-23)},lg(L.cape,-23,0));
  if(L.wep==='bow'){c.save();c.translate(-6,-19);c.rotate(-.5);sh(()=>rrp(c,-3,-9,6,15,2),'#7a4a28');for(const i of[-1.8,0,1.8]){c.fillStyle='#e8dcc0';c.fillRect(i-.5,-14,1,6);c.fillStyle='#d64a44';c.fillRect(i-1,-15.5,2,2.2)}c.restore()}
  if(L.shield){sh(()=>{c.moveTo(-15,-25);c.lineTo(-5,-25);c.lineTo(-5,-15);c.quadraticCurveTo(-6,-8,-10,-6);c.quadraticCurveTo(-14,-8,-15,-15);c.closePath()},L.shield);c.fillStyle=fl?'#fff':'#e8c04a';c.fillRect(-11,-22,2,12);c.fillRect(-14,-18,8,2)}
  if(L.hairLong){sh(()=>{c.moveTo(-6,-39);c.quadraticCurveTo(-14,-34,-13+b*.3,-22);c.quadraticCurveTo(-13+b*.5,-13,-9+b*.6,-8);c.lineTo(-7,-12);c.lineTo(-5.5,-9);c.quadraticCurveTo(-4,-16,1,-20);c.lineTo(4,-30)},lg(hair,-40,-8,30));c.strokeStyle='#ffffff55';c.lineWidth=.8;c.beginPath();c.moveTo(-9,-32);c.quadraticCurveTo(-11,-22,-9+b*.5,-13);c.stroke()}
@@ -846,7 +848,7 @@ function drawHero(c,x,y,L,face,an,walk,hurt){c.save();c.translate(x,y);c.fillSty
  if(L.ears)sh(()=>{c.moveTo(-6,-33);c.lineTo(-15,-39);c.lineTo(-7,-28.5);c.closePath()},skin,1);
  sh(()=>c.arc(0,-32,8.5,0,7),lg(skin,-40,-24,14));c.fillStyle='#00000018';c.beginPath();c.arc(-1,-30,7.5,Math.PI*.6,Math.PI*1.2);c.fill();
  c.fillStyle=L.eye||'#2a1838';if(L.eye){c.shadowColor=L.eye;c.shadowBlur=5}c.beginPath();c.ellipse(4.2,-31.5,1.5,2.3,0,0,7);c.fill();c.beginPath();c.ellipse(-.4,-31.5,1.3,2.1,0,0,7);c.fill();
- c.shadowBlur=0;c.fillStyle='#fff';c.fillRect(4.3,-33.2,1,1);c.fillRect(-.4,-33,.9,.9);c.fillStyle='#ff8a8a66';c.beginPath();c.ellipse(5.6,-28.6,2,1.1,0,0,7);c.fill();
+ c.shadowBlur=0;c.fillStyle='#fff';c.fillRect(4.3,-33.2,1,1);c.fillRect(-.4,-33,.9,.9);if(!L.smoke){c.fillStyle='#ff8a8a66';c.beginPath();c.ellipse(5.6,-28.6,2,1.1,0,0,7);c.fill()}
  c.strokeStyle='#8a4a3a';c.lineWidth=.9;c.beginPath();c.moveTo(2.4,-27.2);c.quadraticCurveTo(3.2,-26.4,4,-27.2);c.stroke();
  if(L.beard)sh(()=>{c.moveTo(-5,-29);c.quadraticCurveTo(-4,-22,1.5,-20.5);c.quadraticCurveTo(7,-21.5,8,-28);c.quadraticCurveTo(5,-26,2,-26.5);c.quadraticCurveTo(-1,-27,-5,-29)},L.beard,1);
  if(L.scarf){sh(()=>{c.moveTo(-6,-24.5);c.quadraticCurveTo(-13,-23+b,-17,-15+b);c.lineTo(-13,-14.5+b);c.quadraticCurveTo(-10,-19,-5,-21.5)},lg(L.scarf,-27,-18),1);sh(()=>{c.moveTo(-7,-25.6);c.quadraticCurveTo(0,-23.2,7,-25.6);c.lineTo(7.4,-22.4);c.quadraticCurveTo(0,-19.6,-7.4,-22.2);c.closePath()},lg(L.scarf,-26,-19),1)}
@@ -857,7 +859,8 @@ function drawHero(c,x,y,L,face,an,walk,hurt){c.save();c.translate(x,y);c.fillSty
  else if(L.hat==='wiz'){fringe();sh(()=>c.ellipse(0,-38,13,3.4,0,0,7),L.hatc||shade(L.col,-25));sh(()=>{c.moveTo(-7,-39);c.quadraticCurveTo(-4,-50,-10,-56);c.quadraticCurveTo(0,-52,7,-39);c.closePath()},L.hatc||shade(L.col,-25));
   c.fillStyle=fl?'#fff':'#ffd24a';c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?1.4:3.4;c.lineTo(-1+Math.cos(a)*r,-45+Math.sin(a)*r)}c.fill()}
  else if(L.hat==='cap'){fringe();sh(()=>{c.arc(0,-34,8.6,Math.PI,0);c.lineTo(12,-34);c.closePath()},'#7a5230')}
- else{sh(()=>{c.arc(0,-33,8.9,Math.PI*.95,Math.PI*2.02);c.quadraticCurveTo(3,-36,-1,-33.5);c.quadraticCurveTo(-6,-31,-8.5,-27);c.closePath()},lg(hair,-42,-27));c.strokeStyle='#ffffff40';c.lineWidth=.9;c.beginPath();c.arc(0,-33,6.5,Math.PI*1.2,Math.PI*1.6);c.stroke();if(L.crown){sh(()=>{c.moveTo(-7,-37.5);c.lineTo(-7.5,-43);c.lineTo(-4,-40);c.lineTo(-1.5,-45.5);c.lineTo(1.5,-40.5);c.lineTo(4.5,-44.5);c.lineTo(6.5,-39.5);c.lineTo(8,-42.5);c.lineTo(7.6,-36.5);c.quadraticCurveTo(0,-39.5,-7,-37.5);c.closePath()},lg(L.crown,-46,-36,30),1);c.fillStyle=fl?'#fff':'#6ab4ff';c.shadowColor='#6ab4ff';c.shadowBlur=6;c.beginPath();c.arc(-1.4,-39.6,1.4,0,7);c.fill();c.shadowBlur=0}if(L.band){sh(()=>{c.moveTo(-8.7,-35.5);c.quadraticCurveTo(0,-38.5,8.7,-35.5);c.lineTo(8.6,-33.4);c.quadraticCurveTo(0,-36.3,-8.6,-33.4);c.closePath()},L.band,.9);sh(()=>{c.moveTo(-8.5,-35);c.quadraticCurveTo(-13,-35+b*.5,-16,-31+b);c.lineTo(-13.5,-31+b);c.quadraticCurveTo(-11,-33,-8.5,-33.5)},L.band,.8)}}
+ else{sh(()=>{c.arc(0,-33,8.9,Math.PI*.95,Math.PI*2.02);c.quadraticCurveTo(3,-36,-1,-33.5);c.quadraticCurveTo(-6,-31,-8.5,-27);c.closePath()},lg(hair,-42,-27));c.strokeStyle='#ffffff40';c.lineWidth=.9;c.beginPath();c.arc(0,-33,6.5,Math.PI*1.2,Math.PI*1.6);c.stroke();if(L.crown){sh(()=>{c.moveTo(-7,-37.5);c.lineTo(-7.5,-43);c.lineTo(-4,-40);c.lineTo(-1.5,-45.5);c.lineTo(1.5,-40.5);c.lineTo(4.5,-44.5);c.lineTo(6.5,-39.5);c.lineTo(8,-42.5);c.lineTo(7.6,-36.5);c.quadraticCurveTo(0,-39.5,-7,-37.5);c.closePath()},lg(L.crown,-46,-36,30),1);if(L.horns){sh(()=>{c.moveTo(-6,-38);c.quadraticCurveTo(-13,-42,-12,-51);c.quadraticCurveTo(-9,-45,-3.5,-40.5);c.closePath()},lg('#2a2030',-52,-38,25),1);sh(()=>{c.moveTo(5,-38.5);c.quadraticCurveTo(12,-43,10,-52);c.quadraticCurveTo(8,-45,2.5,-40.5);c.closePath()},lg('#2a2030',-52,-38,25),1)}
+  const gm=L.gem||'#6ab4ff';c.fillStyle=fl?'#fff':gm;c.shadowColor=gm;c.shadowBlur=8;c.beginPath();c.arc(-1.4,-39.6,1.6,0,7);c.fill();c.shadowBlur=0}if(L.band){sh(()=>{c.moveTo(-8.7,-35.5);c.quadraticCurveTo(0,-38.5,8.7,-35.5);c.lineTo(8.6,-33.4);c.quadraticCurveTo(0,-36.3,-8.6,-33.4);c.closePath()},L.band,.9);sh(()=>{c.moveTo(-8.5,-35);c.quadraticCurveTo(-13,-35+b*.5,-16,-31+b);c.lineTo(-13.5,-31+b);c.quadraticCurveTo(-11,-33,-8.5,-33.5)},L.band,.8)}}
  if(L.wep==='sword'){const bl=20+(L.wt||1)*1.6,bw=1.8+((L.wt||1)>=4?.6:0);c.save();c.translate(5,-16);c.rotate(-1+sw*2.2);if(L.glow){c.shadowColor=L.glow;c.shadowBlur=14}sh(()=>{c.moveTo(-bw,-2);c.lineTo(-bw,-bl);c.lineTo(0,-bl-3.5);c.lineTo(bw,-bl);c.lineTo(bw,-2)},L.wc||'#e8edf5',1);c.shadowBlur=0;
   c.strokeStyle='#9aa3b2';c.lineWidth=.8;c.beginPath();c.moveTo(0,-4);c.lineTo(0,-bl+1);c.stroke();sh(()=>rrp(c,-5,-2.5,10,2.8,1),(L.wt||1)>=5?'#ff7a4d':'#e8c04a',1);c.fillStyle='#6a4024';c.fillRect(-1.2,.3,2.4,4);c.restore();sh(()=>c.arc(5,-16,2.6,0,7),skin,1)}
  else if(L.wep==='bow'){const bx=6-sw*3;c.strokeStyle=O;c.lineWidth=4;c.beginPath();c.arc(bx,-17,12,-1.25,1.25);c.stroke();if(L.glow){c.shadowColor=L.glow;c.shadowBlur=14}c.strokeStyle=fl?'#fff':(L.bowc||'#a8703a');c.lineWidth=2.4+((L.wt||1)>=4?.8:0);c.stroke();c.shadowBlur=0;
@@ -1079,7 +1082,7 @@ function renderModal(){const k=ui.open,b=$('#mbox');let h=`<button class="x" dat
   <div class="grid">${P.inv.map(it=>cellHTML(it)).join('')}${'<div class="cell empty"></div>'.repeat(Math.max(0,Math.min(8,INVMAX-P.inv.length)))}</div><div class="det">${detHTML()}</div>`}
  else if(k==='char'){const c=CLASSES[P.cls];h+=`<h2>${esc(P.name)}</h2><p style="margin:0;color:var(--dim)">${clsName()}・Lv ${P.lv}・經驗 ${P.exp.toLocaleString()} / ${need(P.lv).toLocaleString()}・擊殺 ${(P.kills||0).toLocaleString()}</p>
   <h3 style="margin:14px 0 4px">能力值 <span style="font-size:14px;color:${P.pts?'#ffd24a':'var(--dim)'}">剩餘點數 ${P.pts}</span></h3>
-  ${['str','dex','int','con'].map(s=>`<div class="stat"><span>${STN[s]}</span><b>${S[s]}</b><button class="btn s" data-a="st:${s}" ${P.pts?'':'disabled'} aria-label="${STN[s]}加一">＋</button><span style="color:var(--dim);font-size:13px">${{str:'劍士攻擊、負重',dex:'弓手、暗精靈攻擊；命中、爆擊、攻速',int:'法師攻擊、魔力、回魔',con:'生命上限、回血、防禦'}[s]}</span></div>`).join('')}
+  ${['str','dex','int','con'].map(s=>`<div class="stat"><span>${STN[s]}</span><b>${S[s]}</b><button class="btn s" data-a="st:${s}" ${P.pts?'':'disabled'} aria-label="${STN[s]}加一">＋</button><span style="color:var(--dim);font-size:13px">${{str:'劍士、影君攻擊；負重',dex:'弓手、暗精靈攻擊；命中、爆擊、攻速',int:'法師攻擊、魔力、回魔',con:'生命上限、回血、防禦'}[s]}</span></div>`).join('')}
   <div class="row" style="margin:6px 0"><button class="btn s" data-a="respec" ${spent()?'':'disabled'}>${ui.respec?`再按一次確認（花 ${respecCost().toLocaleString()} 金幣）`:`重置能力點（${respecCost().toLocaleString()} 金幣）`}</button><span style="color:var(--dim);font-size:13px">把加過的點數全部退回，可以換一種玩法重新分配</span></div>
   <div class="kv"><div>攻擊<b>${S.dmg[0]}–${S.dmg[1]}</b></div><div>防禦<b>${S.def}</b></div><div>爆擊率<b>${Math.round(S.crit*100)}%</b></div><div>每秒攻擊<b>${(1/S.aspd).toFixed(2)}</b></div><div>生命上限<b>${S.maxHp}</b></div><div>魔力上限<b>${S.maxMp}</b></div></div>
   <h3 style="margin:14px 0 4px">套裝效果</h3><p style="margin:0;color:var(--dim);font-size:14px">${S.set?`<b style="color:#ffd24a">${SETN[S.set.t-1]}套裝 ${S.set.n} 件</b>：生命 +${S.set.t*15}、防禦 +${S.set.t}${S.set.n>=3?`、全能力 +${S.set.t*2}`:''}${S.set.n>=4?'、攻擊 +10%、爆擊 +5%':''}`:'沒有啟動。武器、盔甲、頭盔、靴子穿同一階的 2 件以上就會有套裝效果（2 件、3 件、4 件效果越來越強）。'}</p>
@@ -1114,7 +1117,7 @@ function renderModal(){const k=ui.open,b=$('#mbox');let h=`<button class="x" dat
  else if(k==='bank'){h+=`<h2>倉庫管理員 葛蕾</h2><p style="margin:0 0 8px;color:var(--dim)">「東西放我這邊，死掉也不會弄丟。」倉庫 ${P.bank.length} / ${BANKMAX} 格</p>
   <h3 style="margin:8px 0 4px;font-size:17px">存入</h3>${P.inv.length?`<table>${P.inv.map(it=>`<tr><td style="width:34px">${ico(it).replace('<svg','<svg style="width:24px;height:24px"')}</td><td class="${isGear(it)?'r'+it.rar:''}">${esc(gname(it))}${it.q>1?' ×'+it.q:''}</td><td class="n"><button class="btn s" data-a="dep:${it.uid}">存入</button></td></tr>`).join('')}</table>`:'<p>背包是空的。</p>'}
   <h3 style="margin:14px 0 4px;font-size:17px">取出</h3>${P.bank.length?`<table>${P.bank.map(it=>`<tr><td style="width:34px">${ico(it).replace('<svg','<svg style="width:24px;height:24px"')}</td><td class="${isGear(it)?'r'+it.rar:''}">${esc(gname(it))}${it.q>1?' ×'+it.q:''}</td><td class="n"><button class="btn s" data-a="wd:${it.uid}">取出</button></td></tr>`).join('')}</table>`:'<p>倉庫是空的。</p>'}`}
- else if(k==='pet'){h+=`<h2>馴獸人 卡洛</h2><p style="margin:0 0 8px;color:var(--dim)">「每個冒險者都需要一個夥伴。寵物會跟著你長大，你越強牠越強。」</p><span class="gold">${P.gold.toLocaleString()} 金幣</span>
+ else if(k==='pet'){h+=`<h2>馴獸人 卡洛</h2><p style="margin:0 0 8px;color:var(--dim)">「每個冒險者都需要一個夥伴。寵物會跟著你長大，你越強牠越強。」</p><span class="gold">${P.gold.toLocaleString()} 金幣</span><div class="row" style="margin:6px 0"><button class="btn s ${P.petLoot!==false?'pri':''}" data-a="petloot">寵物撿東西：${P.petLoot!==false?'開':'關'}</button><span style="color:var(--dim);font-size:13px">沒在打怪時，寵物會跑去撿你附近的掉落物</span></div>
   <table style="margin-top:8px">${Object.entries(PETS).map(([id,p])=>{const own=P.pets.includes(id);return`<tr><td><b>${p.n}</b><br><small style="color:var(--dim)">${p.d}</small></td><td class="n">${own?'已擁有':p.p+' 金幣'}</td><td class="n">${own?(P.petOut===id?`<button class="btn s" data-a="petin">收回</button>`:`<button class="btn s pri" data-a="petout:${id}">帶出門</button>`):`<button class="btn s" data-a="petbuy:${id}" ${P.gold<p.p?'disabled':''}>購買</button>`}</td></tr>`}).join('')}</table>`}
  else if(k==='bar'){const sel=ui.bsel??0;h+=`<h2>快捷列設定</h2><p style="margin:0 0 8px;color:var(--dim)">先點上面的格子，再點下面要放進去的技能或道具。鍵盤 1–9、0、-、= 對應這十二格。</p>
   <div class="grid" style="grid-template-columns:repeat(6,minmax(0,1fr))">${P.bar.map((b,i)=>{const x=slotInfo(b);return`<button class="cell ${i===sel?'sel':''}" data-a="bsel:${i}" title="${esc(x.ti)}"><small>${KEYL[i]}</small>${x.ic}</button>`}).join('')}</div>
@@ -1160,6 +1163,7 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'){closeModal();
  else if(a==='army'){P.armyOut=P.armyOut===false;armySync()}
  else if(a==='shrel'){P.shadows.splice(+v,1);armySync()}
  else if(a==='shup'){const i=+v;if(i>0){const t=P.shadows[i];P.shadows[i]=P.shadows[i-1];P.shadows[i-1]=t;armySync()}}
+ else if(a==='petloot'){P.petLoot=P.petLoot===false}
  else if(a==='petin'){P.petOut=null;allies=allies.filter(x=>x.summon)}
  else if(a==='poly'){const fm=FORMS.find(x=>x.id===v);if(fm&&P.lv>=fm.lv&&takeUse('poly')){P.form={id:v,t:600};calc();closeModal();fx.push({k:'ring',x:me.x,y:me.y,t:.6,m:.6,c:'#ff9ad8'});log(`變身成${fName(fm)}！`,'#ff9ad8');save();return}}
  else if(a==='unpoly'){P.form=null;calc()}
