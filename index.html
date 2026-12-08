@@ -459,8 +459,8 @@ function gateClear(){const g=P.gateRun,z=ZONES.gate;z.cleared=true;const m=GRM[g
  save()}
 function leaveGate(){const g=P.gateRun;if(g&&g.red&&!ZONES.gate.cleared){sys('無法離開','紅色傳送門在通關前不會開啟出口。');return false}
  const from=g?g.from:'town',sp=g?{x:g.x,y:g.y}:null;P.gateRun=null;enter(from,sp);return true}
-function addShadow(s){const d=MD[s.id];if(!d)return;allies.push({kind:'shadow',sh:1,summon:true,d:{sh:d.sh,c:'#3a2c5a'},n:'影・'+s.n,mul:(s.boss?.45:.18)*clamp(s.lv/Math.max(1,P.lv),.4,1.2)*(isLord()?1.6:1)*(advM('shpow')||1),rng:0,x:me.x+rand(-48,-20),y:me.y+rand(-24,24),face:1,an:R()*9,hit:0,atk_a:0,r:12,cd:R(),ttl:null,id:s.id})}
-function armySync(){allies=allies.filter(a=>a.kind!=='shadow');if(P.armyOut!==false&&P.shadows&&!Z.safe)for(const s of P.shadows.slice(0,shOut()))addShadow(s)}
+function addShadow(s){const d=MD[s.id];if(!d)return;allies.push({kind:'shadow',sh:1,summon:true,boss:!!s.boss,sk:4,d:{sh:d.sh,c:'#3a2c5a'},n:'影・'+s.n,mul:(s.boss?.45:.18)*clamp(s.lv/Math.max(1,P.lv),.4,1.2)*(isLord()?1.6:1)*(advM('shpow')||1),rng:0,x:me.x+rand(-48,-20),y:me.y+rand(-24,24),face:1,an:R()*9,hit:0,atk_a:0,r:12,cd:R(),ttl:null,id:s.id})}
+function armySync(){if(typeof S!=='undefined'&&P)setTimeout(calc,0);allies=allies.filter(a=>a.kind!=='shadow');if(P.armyOut!==false&&P.shadows&&!Z.safe)for(const s of P.shadows.slice(0,shOut()))addShadow(s)}
 function extract(c){if(!c||c.tries<=0)return;P.shadows=P.shadows||[];if(P.shadows.length>=shCap()){log(`影子軍團已滿（${shCap()} 隻），按 V 釋放一些再收服`,'#b9b2c8');return}
  c.tries--;const ch=(c.boss?.3:clamp(.55-(c.lv-P.lv)*.03,.15,.8))+(isLord()?.15:0);fx.push({k:'ring',x:c.x,y:c.y,t:.6,m:.6,c:'#b16bff'});
  if(R()<ch){c.t=0;c.tries=0;const s={id:c.id,n:c.n,lv:c.lv,boss:c.boss};P.shadows.push(s);armySync();sys('收服成功',`「${c.n}」成為你的影子士兵（${P.shadows.length}/${shCap()}）`);save()}
@@ -520,8 +520,8 @@ function calc(){
  for(const k in P.bf)ap(BE(k));if(P.form){const f=FORMS.find(f=>f.id===P.form.id);if(f)ap(f.eff)}
  const st=setInfo();let setCrit=0;if(st){hpB+=st.t*15;def+=st.t;if(st.n>=3)for(const k of['str','dex','int','con'])s[k]+=st.t*2;if(st.n>=4){mu.dmg*=1.1;setCrit=.05}}
  const m=s[c.main];def+=Math.floor(s.con/4);def=Math.round(def*mu.def*(A.def||1));
- const stg=Math.max(0,(P.advN||1)-1),stM=Math.pow(1.1,stg);const dm=mu.dmg*(A.dmg||1)*bkD*(1+reb*.05)*stM;
- S={...s,maxHp:Math.round((c.hp[0]+c.hp[1]*(P.lv-1)+s.con*4+hpB)*(A.hp||1)*(1+reb*.05)*stM),ls:mu.ls,maxMp:Math.round(c.mp[0]+c.mp[1]*(P.lv-1)+s.int*2.5),
+ const stg=Math.max(0,(P.advN||1)-1),stM=Math.pow(1.1,stg);const bsh=(P.armyOut!==false&&P.shadows&&typeof shOut==='function')?P.shadows.slice(0,shOut()).filter(x=>x.boss).length:0;mu.dmg*=1+bsh*.05;hpB+=0;const dm=mu.dmg*(A.dmg||1)*bkD*(1+reb*.05)*stM;
+ S={...s,maxHp:Math.round((c.hp[0]+c.hp[1]*(P.lv-1)+s.con*4+hpB)*(A.hp||1)*(1+reb*.05)*stM*(1+bsh*.05)),ls:mu.ls,maxMp:Math.round(c.mp[0]+c.mp[1]*(P.lv-1)+s.int*2.5),
   dmg:[Math.round((dmg[0]+Math.floor(m/2.5))*dm),Math.round((dmg[1]+Math.floor(m/2))*dm)],def,crit:Math.min(.5,.03+s.dex*.006+mu.crit+(A.crit||0)+setCrit),
   aspd:c.aspd*Math.max(.55,1-s.dex*.006)*mu.aspd,spd:T*4*mu.spd,taken:mu.taken,regenB:mu.regen,set:st};
  P.hp=Math.min(P.hp,S.maxHp);P.mp=Math.min(P.mp,S.maxMp)}
@@ -726,6 +726,7 @@ function addAlly(kind,summon){const d=summon?SUM[kind]:PETS[kind];if(!d)return;
 function allyAI(a,dt){a.an+=dt;a.cd-=dt;a.atk_a=Math.max(0,a.atk_a-dt);if(a.ttl!=null){a.ttl-=dt;if(a.ttl<=0){a.gone=1;return}}
  if(dist(a,me)>T*12){a.x=me.x;a.y=me.y;a.tgt=null}
  let t=a.tgt;if(!t||t.hp<=0||!mobs.includes(t))t=a.tgt=Z.safe?null:(me.tgt&&me.tgt.hp>0?me.tgt:mobs.find(m=>m.st==='chase'&&dist(m,me)<T*6)||null);
+ if(a.sh&&a.boss&&t&&dist(t,me)<T*10){a.sk-=dt;if(a.sk<=0&&dist(a,t)<T*3){a.sk=6;const dmg=(S.dmg[0]+S.dmg[1])/2*a.mul*1.8*(P.bf.scall?1.5:1);fx.push({k:'ring',x:a.x,y:a.y,t:.6,m:.6,c:'#b16bff'});for(const m of mobs.slice())if(m.hp>0&&dist(m,a)<T*2.8)dealRaw(m,dmg);txt(a,'影之咆哮','#c89aff')}}
  if(t&&dist(t,me)<T*10){const rng=a.rng?a.rng*T:t.r+16,d=dist(a,t);if(d>rng)step(a,t.x,t.y,T*4.8,dt);
   else if(a.cd<=0){a.cd=1.2;a.face=t.x<a.x?-1:1;a.atk_a=.25;const pm=a.sh?(P.bf.scall?1.5:1):a.summon?1:((P.adv&&ADV[P.adv].mod.pet)||1);const dmg=(S.dmg[0]+S.dmg[1])/2*a.mul*pm*rand(.85,1.15);
    if(a.rng)projs.push({x:a.x,y:a.y-14,t,k:a.d.sh==='ghost'?'fire':'arrow',sp:T*12,own:1,raw:dmg});else dealRaw(t,dmg)}}
@@ -991,7 +992,7 @@ function draw(){const W=cv.width,H=cv.height;cx.setTransform(1,0,0,1,0,0);cx.fil
    ;if(m.boss||me.tgt===m)label(m.x,yy-5,`Lv${m.lv} ${m.n}`,m.boss?'#ffb547':m.lv>P.lv+4?'#ff8a8a':'#ece7f5')}}
   else if(e.n){const n=e.n,near=dist(me,n)<T*5;drawHero(cx,n.x,n.y,n.look,me.x<n.x?-1:1,0,Math.sin(tick*1.6+n.x)*.4,0);label(n.x,n.y-52,n.n,'#ffd24a');
    if(n.ic){const by=n.y-70+Math.sin(tick*2.5+n.x)*2;cx.fillStyle=near?'#ffd24a':'#fff8e8';cx.strokeStyle='#3a2414';cx.lineWidth=1.5;cx.beginPath();cx.arc(n.x,by,9,0,7);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(n.x-3,by+8);cx.lineTo(n.x,by+13);cx.lineTo(n.x+3,by+8);cx.fill();cx.fillStyle='#3a2414';cx.font='bold 11px "Noto Serif TC",serif';cx.textAlign='center';cx.fillText(n.ic,n.x,by+4)}}
-  else if(e.a){if(e.a.sh){cx.fillStyle='#7a4aff33';cx.beginPath();cx.ellipse(e.a.x,e.a.y,16,6,0,0,7);cx.fill();drawMob(cx,e.a);}else{drawMob(cx,e.a);label(e.a.x,e.a.y-MH[e.a.d.sh]-6,e.a.n,'#9ee6ff')}}
+  else if(e.a){if(e.a.sh){if(e.a.boss){const pu=.6+Math.sin(tick*4)*.25;cx.save();cx.globalAlpha=pu;cx.strokeStyle='#b16bff';cx.lineWidth=2.5;cx.shadowColor='#b16bff';cx.shadowBlur=14;cx.beginPath();cx.ellipse(e.a.x,e.a.y,30,11,0,0,7);cx.stroke();cx.restore();cx.fillStyle='#7a4aff44';cx.beginPath();cx.ellipse(e.a.x,e.a.y,28,10,0,0,7);cx.fill()}else{cx.fillStyle='#7a4aff33';cx.beginPath();cx.ellipse(e.a.x,e.a.y,16,6,0,0,7);cx.fill()}drawMob(cx,e.a);if(e.a.boss){const hh=MH[e.a.d.sh]*(e.a.d.sh==='dragon'?1.5:1.75);label(e.a.x,e.a.y-hh-8,e.a.n,'#e0b8ff');cx.fillStyle='#ff2a4a';cx.shadowColor='#ff2a4a';cx.shadowBlur=8;cx.beginPath();cx.arc(e.a.x-4,e.a.y-hh*.72,1.8,0,7);cx.arc(e.a.x+4,e.a.y-hh*.72,1.8,0,7);cx.fill();cx.shadowBlur=0}}else{drawMob(cx,e.a);label(e.a.x,e.a.y-MH[e.a.d.sh]-6,e.a.n,'#9ee6ff')}}
   else if(e.o){const o=e.o;drawHero(cx,o.dx,o.dy,o.L,o.f||1,o.a?.2:0,o.wk,0);label(o.dx,o.dy-52,`Lv${o.lv} ${o.n}`,'#6fd18a');
    if(o.sayT>0&&o.say){cx.font='13px system-ui,sans-serif';const w=Math.min(220,cx.measureText(o.say).width+14),by=o.dy-82;cx.fillStyle='#fffbeef0';cx.strokeStyle='#3a2414';cx.lineWidth=1;cx.beginPath();cx.roundRect?cx.roundRect(o.dx-w/2,by-14,w,22,6):cx.rect(o.dx-w/2,by-14,w,22);cx.fill();cx.stroke();cx.fillStyle='#2a1a10';cx.textAlign='center';cx.fillText(o.say,o.dx,by+2,w-8)}}
   else{const fm=P.form&&FORMS.find(f=>f.id===P.form.id);if(!me.dead){if(fm)drawHero(cx,me.x,me.y,formLook(fm),me.face,me.anim,me.walk,me.hurt);else drawHero(cx,me.x,me.y,look(),me.face,me.anim,me.walk,me.hurt)}
@@ -1129,7 +1130,7 @@ function renderModal(){const k=ui.open,b=$('#mbox');let h=`<button class="x" dat
  else if(k==='daily'){const d=daily(),allOk=d.q.every(q=>q.c);h+=`<h2>每日任務</h2><p style="margin:0 0 8px;color:var(--dim)">每天換一批，完成後在這裡領獎。三個都領完還有額外獎勵。</p><table>${d.q.map((q,i)=>`<tr><td>${DQ[q.t].n.replace('{g}',q.g)}<br><small style="color:var(--dim)">進度 ${q.n} / ${q.g}</small></td><td class="n">${dqReward().gold.toLocaleString()} 金幣＋強化卷</td><td class="n">${q.c?'已領取':`<button class="btn s pri" data-a="dqc:${i}" ${q.n>=q.g?'':'disabled'}>領取</button>`}</td></tr>`).join('')}
   <tr><td><b>全部完成獎勵</b></td><td class="n">祝福強化卷軸 ×1</td><td class="n">${d.all?'已領取':`<button class="btn s pri" data-a="dqall" ${allOk?'':'disabled'}>領取</button>`}</td></tr></table>`}
  else if(k==='army'){h+=`<h2>影子軍團</h2>`;if(!P.shadowOK)h+=`<p style="color:var(--dim)">還沒有解鎖。</p><p>隱藏任務：<b>等級 30 以上，通關一座紅色傳送門</b>。</p><p style="color:var(--dim);font-size:14px">野外每隔幾分鐘會出現 E 到 S 級的傳送門，紅色傳送門進去後通關前不能離開。</p>`;
-  else{const L=P.shadows||[];h+=`<p style="margin:0 0 8px;color:var(--dim)">打倒怪物後屍體會留 7 秒，按 E 或點屍體收服（每具屍體 3 次機會，首領較難）。可收服 ${L.length}/${shCap()} 隻（每 15 級 +1，最多 12），同時出戰前 ${shOut()} 隻（每 30 級 +1，最多 7）。</p>
+  else{const L=P.shadows||[];h+=`<p style="margin:0 0 8px;color:var(--dim)">打倒怪物後屍體會留 7 秒，按 E 或點屍體收服（每具屍體 3 次機會，首領較難）。可收服 ${L.length}/${shCap()} 隻（每 15 級 +1，最多 12），同時出戰前 ${shOut()} 隻（每 30 級 +1）。<b style="color:#e0b8ff">首領影子</b>體型更大、每 6 秒放一次範圍技「影之咆哮」，而且每隻出戰的首領影子讓你攻擊 +5%、生命 +5%。</p>
   <div class="row" style="margin-bottom:8px"><button class="btn s ${P.armyOut!==false?'pri':''}" data-a="army">${P.armyOut!==false?'影子軍團：出戰中（點擊收回）':'影子軍團：休息中（點擊召出）'}</button></div>
   <table>${L.map((s,i)=>`<tr><td><b style="color:#c89aff">影・${esc(s.n)}</b>${s.boss?' <span style="color:#ffb547">首領</span>':''}</td><td class="n">Lv ${s.lv}</td><td class="n">${i<shOut()?'<span style="color:#6fd18a">出戰</span>':'待命'}</td><td class="n">${i?`<button class="btn s" data-a="shup:${i}">上移</button> `:''}<button class="btn s warn" data-a="shrel:${i}">釋放</button></td></tr>`).join('')||'<tr><td style="color:var(--dim)">還沒有影子士兵</td></tr>'}</table>`}}
  else if(k==='poly'){h+=`<h2>變身卷軸</h2><p style="margin:0 0 8px;color:var(--dim)">選擇要變成什麼，效果持續 10 分鐘。等級越高能選的形態越強。你有 ${count('poly')} 張。</p>
